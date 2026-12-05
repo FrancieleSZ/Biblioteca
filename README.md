@@ -1,75 +1,93 @@
-# Biblioteca
+# Sistema de Biblioteca
 
-Sistema de biblioteca em Java, executado pelo terminal, que usa PostgreSQL para guardar livros e funcionários.
+Aplicação Java executada pelo terminal para gerenciar informações de livros e funcionários, com persistência em PostgreSQL.
 
-## Funcionalidades
+O projeto reúne conceitos de programação orientada a objetos, acesso a banco de dados por JDBC, autenticação e cuidados básicos com armazenamento de credenciais.
 
-**Implementadas**
+## Funcionalidades implementadas
 
-- Pesquisar livro por nome e autor.
-- Cadastrar funcionário (protegido por senha geral). O sistema gera uma senha aleatória para o funcionário, mostrada uma única vez. No banco fica guardado apenas o hash da senha (PBKDF2).
-- Login de funcionário com nome e senha conferidos no banco.
-- Excluir funcionário pelo CPF (protegido por senha geral, com confirmação).
+- Pesquisar livros por nome e autor.
+- Cadastrar funcionários com proteção por senha geral.
+- Gerar senha aleatória para o funcionário, exibida no momento do cadastro.
+- Armazenar senha de funcionário como hash com salt utilizando PBKDF2.
+- Autenticar funcionários por nome e senha.
+- Excluir funcionário pelo CPF, mediante senha geral e confirmação.
 
-**Em desenvolvimento**
+## Funcionalidades em desenvolvimento
 
-- Alugar livro
-- Relatar funcionário e relatar livro
-- Menu do bibliotecário: cadastrar livro, pesquisar, devolver
+- Aluguel e devolução de livros.
+- Cadastro e pesquisa de livros pelo menu do bibliotecário.
+- Registro de relatos sobre funcionários e livros.
+
+As funcionalidades em desenvolvimento não são apresentadas como concluídas.
 
 ## Tecnologias
 
-- Java (versão definida no `pom.xml`)
+- Java
 - Maven
 - PostgreSQL
-- Driver JDBC `org.postgresql:postgresql` 42.7.3
+- JDBC — driver PostgreSQL
+- PreparedStatement para execução de consultas parametrizadas
 
-## Como rodar
+## Banco de dados
 
-### 1. Criar o banco de dados
+O projeto utiliza o banco `Biblioteca` e o script `biblioteca.sql` para criação das tabelas e inserção de livros de exemplo.
 
-No PostgreSQL, crie o banco:
+| Tabela | Finalidade |
+|---|---|
+| `livros` | Informações e disponibilidade dos livros |
+| `funcionarios` | Dados dos funcionários e hash de senha |
+| `alugueis` | Estrutura para registrar empréstimos e devoluções |
+| `relatos` | Estrutura para relatos |
+
+## Como executar
+
+### 1. Pré-requisitos
+
+- JDK compatível com a versão configurada no projeto.
+- Maven.
+- PostgreSQL em execução.
+- IntelliJ IDEA ou outra IDE compatível com projetos Maven.
+
+### 2. Criar o banco
+
+No PostgreSQL, execute:
 
 ```sql
 CREATE DATABASE Biblioteca;
 ```
 
-Depois conecte nele e execute o script `biblioteca.sql`, que cria as tabelas (`livros`, `funcionarios`, `alugueis`, `relatos`) e insere alguns livros de exemplo.
+Conecte-se ao banco e execute o script `biblioteca.sql` disponível no repositório.
 
-### 2. Configurar as senhas
+### 3. Configurar credenciais
 
-As senhas não ficam no código. Copie o arquivo de exemplo e preencha com os seus valores:
-
-```
-config.properties.example  ->  config.properties
-```
+Copie `config.properties.example` para `config.properties` e preencha os valores:
 
 ```properties
 DB_PASSWORD=senha_do_seu_postgres
-SENHA_GERAL=senha_para_cadastrar_e_excluir_funcionarios
+SENHA_GERAL=senha_para_operacoes_protegidas
 ```
 
-O `config.properties` está no `.gitignore` e não vai para o repositório. Como alternativa, você pode definir `DB_PASSWORD` e `SENHA_GERAL` como variáveis de ambiente.
+O arquivo com credenciais deve permanecer fora do controle de versão. Também é possível configurar as variáveis `DB_PASSWORD` e `SENHA_GERAL` no ambiente.
 
-Se o seu banco não estiver em `localhost:5432` ou o usuário não for `postgres`, ajuste `DB_URL` e `DB_USER` no início do arquivo `Biblioteca.java`.
+Se necessário, ajuste `DB_URL` e `DB_USER` na configuração da conexão para corresponder ao seu PostgreSQL.
 
-### 3. Executar
+### 4. Executar
 
-Abra o projeto no IntelliJ, aguarde o Maven baixar as dependências e execute o método `main` da classe `org.example.Biblioteca`.
+Abra o projeto na IDE, aguarde o Maven resolver as dependências e execute o método `main` da classe `org.example.Biblioteca`.
 
-O `config.properties` é lido a partir da pasta onde o programa é executado, então ele precisa estar na raiz do projeto (junto do `pom.xml`).
+O arquivo `config.properties` deve estar no diretório de execução indicado pelo projeto, junto à configuração esperada.
 
-## Estrutura do banco
+## Segurança e boas práticas
 
-| Tabela | Descrição |
-|---|---|
-| `livros` | Nome, autor, ano, gênero, editora e disponibilidade |
-| `funcionarios` | Nome, data de nascimento, CPF (único) e hash da senha |
-| `alugueis` | Livro alugado, cliente e datas de aluguel e devolução |
-| `relatos` | Relatos sobre funcionários ou livros |
+- Senhas de funcionários armazenadas como hash com salt, não em texto puro.
+- Credenciais do banco e senha geral mantidas fora do código versionado.
+- Consultas parametrizadas com `PreparedStatement`, reduzindo o risco de SQL injection.
 
-## Segurança
+## Aprendizados demonstrados
 
-- Senhas de funcionários são guardadas como hash com salt, nunca em texto puro.
-- As senhas do banco e a senha geral ficam fora do código e fora do Git.
-- Todas as consultas usam `PreparedStatement`, o que protege contra SQL injection.
+Java, orientação a objetos, integração com PostgreSQL, JDBC, Maven, autenticação, hash de senhas, consultas parametrizadas e configuração segura de credenciais.
+
+## Autoria
+
+Desenvolvido por **Franciele Souza de Jesus** como projeto de estudo.
